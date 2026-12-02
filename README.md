@@ -9,6 +9,15 @@ Why it exists: after a fraud, the first minutes matter. Callers are stressed, fo
 asked the same questions repeatedly. This agent collects the details by voice, never asks for OTPs or PINs,
 and answers common "what should I do?" questions from curated official guidance, then hands over.
 
+Victims of online financial fraud in India call the **1930 cyber-crime helpline**, where a human operator asks the same structured questions every time: what happened, how much was lost, when, which bank, whether the bank was contacted, and so on. This takes a lot of manpower, and panicking victims often forget details at the moment speed matters most. Reporting in the first minutes gives investigators the best chance of stopping the money, hence *Golden Minutes*.
+
+## The Solution
+
+Golden Minutes **replaces the human intake step**. The victim talks to a voice assistant in their own language (Hinglish by default). The assistant asks short, focused questions, extracts the key incident details, lets the user review and confirm them, then **generates a PDF report** for the person who handles the case. Investigation stays with humans; only the repetitive intake is automated.
+
+## Demo
+https://drive.google.com/file/d/1wYtsKmqTdajLb-e27OS3GDbLjcHGBVh0/view?usp=drive_link
+
 ## How it works
 
 ```mermaid
@@ -24,6 +33,31 @@ flowchart LR
   W --> H[Case handler console]
   H <--> M[MCP server]
   G <--> M
+
+## Key Features
+
+- **Hinglish-first voice conversation** with Hindi and English support
+- **Interruptible real-time voice pipeline**: the user can talk over the assistant, and in-flight work is stopped using asynchronous task cancellation
+- **Code-driven dialogue flow**: a deterministic controller decides what to ask next, and a slim LLM extractor only pulls structured values out of the user's speech
+- **Focused conversations** that collect only what a report needs
+- **Normalised values**: amount, date and time are stored in fixed formats
+- **Live captions** so the user can see what was understood
+- **Review and consent step** before anything is saved
+- **PDF report generation** and a **handler page** for the case handler
+- **Evaluation harness** that scores extraction accuracy and latency
+
+## How It Works
+
+```
+User speech -> Gnani STT -> Dialogue controller (code) -> Groq LLM extractor
+                                   |                              |
+                                   v                              v
+                         next question chosen          structured field values
+                                   |
+                                   v
+                              Gnani TTS -> audio to user
+                                   |
+       all fields filled -> review & confirm -> PDF report -> handler page
 ```
 
 | Piece | What it does | Where |
@@ -83,7 +117,32 @@ users. The extraction set is small (8 scenarios); expand it before quoting a hea
 * Guidance answers use only retrieved passages and never promise recovery. Each passage carries its source URL
   and review date. **Re-verify the knowledge files before any real use**; rules change.
 
-## Limitations and roadmap
+## Design Decisions
+
+- **Code controls the conversation, the LLM only extracts.** My first LLM-driven version drifted, asked redundant questions and was hard to test. A deterministic controller made the flow short, predictable and measurable.
+- **Groq over a local LLM.** Low latency is the whole point of a voice product.
+- **No personal name for the assistant.** It introduces itself as an AI helper from Golden Minutes that is not the police or a bank, to avoid misleading users.
+
+## Limitations and Roadmap
+
+- Evaluate with real voice recordings (WER, accents, noise) and a larger scenario set
+- Telephony integration (SIP/PSTN) so it can answer real calls
+- Stronger privacy and security: encryption, retention limits, authentication on the handler page
+- More Indian languages
+- Fallback providers for LLM and speech outages
+
+## Disclaimer
+
+This is a prototype built for a challenge. It is not an official product of the 1930 helpline, the police or any bank. In an emergency, call **1930** and contact your bank immediately.
+
+## Acknowledgements
+
+- [Gnani.ai](https://www.gnani.ai) for speech APIs
+- [Groq](https://groq.com) for fast LLM inference
+
+## Author
+
+aksh bhatnagar
 
 * Session state is in memory (single instance). Next: a persistent checkpointer (Postgres or SQLite).
 * Reports are stored as files; a real deployment needs a database, retention limits, and encryption at rest.
