@@ -1,0 +1,8 @@
+**/__pycache__
+**/*.pyc
+.git
+.github
+backend/data
+backend/.env
+backend/venv
+.env

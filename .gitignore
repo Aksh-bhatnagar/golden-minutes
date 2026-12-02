@@ -1,26 +1,10 @@
-.env
-.env.*
-!.env.example
-.venv/
-backend/.venv/
 __pycache__/
 *.pyc
-*.wav
-*.pcm
-.venv/
-venv/
-backend/.venv/
-backend/venv/
-
-# Python cache
-__pycache__/
-*.py[cod]
-
-# Environment variables
 .env
-.env.*
-!.env.example
-
-# Audio files
-*.wav
-*.pcm
+venv/
+.venv/
+backend/data/
+backend/evals/results/
+node_modules/
+.pytest_cache/
+.ruff_cache/

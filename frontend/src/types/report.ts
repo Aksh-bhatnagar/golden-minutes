@@ -28,6 +28,9 @@ export interface ConversationTurnResponse {
   summary: unknown;
   model: string;
   language?: "en" | "hi" | "hinglish";
+  route?: "collect" | "guidance";
+  path?: string | null;
+  sources?: { title: string; source: string; category: string; score: number }[];
 }
 
 export interface WorkflowCredentials {

@@ -1,14 +1,16 @@
+"""Settings read from the environment. Merge with your own config.py if it differs."""
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-GNANI_API_KEY = os.getenv("GNANI_API_KEY", "")
-APP_NAME = "Golden minutes"
-APP_VERSION = "0.1.0"
+APP_NAME = os.getenv("APP_NAME", "Golden Minutes")
+APP_VERSION = os.getenv("APP_VERSION", "0.2.0")
 
-SUPPORTED_LANGUAGES = {
-    "en": "English",
-    "hi": "Hindi",
-    "hinglish": "Hinglish",
-}
+CORS_ORIGINS = [
+    o.strip()
+    for o in os.getenv(
+        "CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(",")
+    if o.strip()
+]

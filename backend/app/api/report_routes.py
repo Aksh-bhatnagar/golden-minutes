@@ -200,8 +200,9 @@ def save_draft_report(
             "status": "saved",
             "reference": workflow_result["reference"],
             "message": (
-                "Your report was sent to the case handler desk (prototype). This is not an Your report was sent to the case handler desk (prototype)."
-                "This is not an official complaint number. In a real emergency, call <b>1930</b>."
+                "Your report was sent to the case handler desk (prototype). "
+                "This is not an official complaint number. "
+                "In a real emergency, call 1930."
             ),
         }
     except Exception as exc:

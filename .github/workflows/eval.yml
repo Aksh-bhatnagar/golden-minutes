@@ -1,0 +1,35 @@
+name: live-eval
+
+# Runs the real extraction eval against the model API. Manual or weekly, not on every push,
+# because it spends API calls and depends on rate limits.
+on:
+  workflow_dispatch:
+    inputs:
+      min_accuracy:
+        description: Fail below this field accuracy (0 to 1)
+        default: "0.9"
+  schedule:
+    - cron: "0 3 * * 1"
+
+jobs:
+  extraction:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r requirements.txt
+      - run: python -m evals.eval_extraction --min-accuracy "${{ inputs.min_accuracy || '0.9' }}" --out evals/results/extraction.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extraction-eval
+          path: backend/evals/results/extraction.json

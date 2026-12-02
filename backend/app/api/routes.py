@@ -23,6 +23,7 @@ from app.services.conversation import (
     process_conversation_answer,
 )
 from app.services.llm import redact_sensitive_secrets
+from app.core.telemetry import STATS, preview
 from app.core.timing import log
 
 router = APIRouter(prefix="/api", tags=["Golden minutes"])
@@ -260,7 +261,7 @@ async def speech_to_text_stream(
                             f"transcript to browser "
                             f"(audio {getattr(event, 'audio_duration_ms', None)}ms, "
                             f"gnani latency {getattr(event, 'latency', None)}ms): "
-                            f"{transcript[:60]!r}",
+                            f"{preview(transcript, 60)}",
                         )
                         await websocket.send_json({
                             "type": "transcript",
@@ -414,9 +415,10 @@ async def conversation_turn(payload: ConversationTurnRequest):
         log(
             "TURN",
             f"total={perf_counter() - started:.2f}s path={result.get('path')} "
-            f"lang={payload.language} in={payload.transcript[:50]!r} "
-            f"reply={result['response'][:100]!r}",
+            f"lang={payload.language} in={preview(payload.transcript, 50)} "
+            f"reply={preview(result['response'], 100)}",
         )
+        STATS.record(result.get("path"), perf_counter() - started)
         return {
             "report": result["report"].model_dump(),
             "response": result["response"],

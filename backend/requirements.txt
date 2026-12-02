@@ -1,7 +1,25 @@
+# Runtime dependencies. Lower bounds only: after your first successful install run
+#   pip freeze > requirements.lock
+# and pin groq and the Gnani SDK to the exact versions that work for you.
 
-fastapi
-uvicorn[standard]
-python-dotenv
-pydantic
-gnani-vachana
-reportlab
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+python-dotenv>=1.0
+python-multipart>=0.0.9
+websockets>=12.0
+reportlab>=4.0
+numpy>=1.26
+
+groq>=0.9            # keep the version you already use (code passes reasoning_effort)
+
+# Agent, retrieval, MCP
+langgraph>=0.2
+qdrant-client>=1.10  # query_points API
+fastembed>=0.3
+mcp>=1.2
+
+# Gnani speech SDK (the package that provides gnani.stt and gnani.tts).
+# TODO: uncomment and set the exact name you install locally. It is not on this list
+# because the package name was not in the files shared.
+# <gnani-package>

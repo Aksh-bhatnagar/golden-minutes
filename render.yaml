@@ -1,0 +1,22 @@
+# Render blueprint. autoDeploy is off on purpose: .github/workflows/deploy.yml triggers
+# the deploy hook only after CI passes. Qdrant: use a free Qdrant Cloud cluster and set
+# QDRANT_URL / QDRANT_API_KEY. Free plans have no persistent disk, so saved reports are
+# lost on restart; use a paid plan with a disk mounted at /app/data for anything real.
+services:
+  - type: web
+    name: golden-minutes-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    autoDeploy: false
+    healthCheckPath: /api/health
+    envVars:
+      - { key: GROQ_API_KEY, sync: false }
+      - { key: ADMIN_API_TOKEN, sync: false }
+      - { key: CORS_ORIGINS, sync: false }        # your frontend URL
+      - { key: QDRANT_URL, sync: false }
+      - { key: QDRANT_API_KEY, sync: false }
+      - { key: VECTOR_BACKEND, value: qdrant }
+      - { key: EMBEDDER, value: fastembed }
+      - { key: LOG_CONTENT, value: "0" }

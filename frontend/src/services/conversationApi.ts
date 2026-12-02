@@ -27,7 +27,7 @@ export function submitConversationTurn(
   language: SupportedLanguage,
   history: HistoryItem[],
 ): Promise<ConversationTurnResponse> {
-  return apiRequest<ConversationTurnResponse>("/conversation/turn", {
+  return apiRequest<ConversationTurnResponse>("/agent/turn", {
     method: "POST",
     body: JSON.stringify({
       report,
